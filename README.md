@@ -22,12 +22,12 @@ End-to-end ML project to predict customer churn and recommend retention actions.
 ## Exploratory Data Analysis Highlights
 
 ### Churn is ~27% (mild imbalance)
-![Churn Distribution](../reports/figures/01_churn_distribution.png)
+![Churn Distribution](reports/figures/01_churn_distribution.png)
 
 ### Tenure is the strongest single predictor
-![Tenure vs Churn](../reports/figures/02_tenure_by_churn.png)
+![Tenure vs Churn](reports/figures/02_tenure_by_churn.png)
 
 ### Contract type has massive impact
-![Key Categories vs Churn](../reports/figures/04_key_categorical_vs_churn.png)
+![Key Categories vs Churn](reports/figures/04_key_categorical_vs_churn.png)
 
 (Full EDA notebook → [notebooks/01_eda_and_data_understanding.ipynb](notebooks/01_eda_and_data_understanding.ipynb))
