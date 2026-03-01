@@ -27,7 +27,14 @@ End-to-end ML project to predict customer churn and recommend retention actions.
 ### Tenure is the strongest single predictor
 ![Tenure vs Churn](./reports/figures/02_tenure_by_churn.png)
 
+###
+
 ### Contract type has massive impact
 ![Key Categories vs Churn](./reports/figures/04_key_categorical_vs_churn.png)
 
 (Full EDA notebook → [notebooks/01_eda_and_data_understanding.ipynb](notebooks/01_eda_and_data_understanding.ipynb))
+
+## Model Evaluation
+
+- 5-Fold Stratified Cross-Validation: **ROC-AUC: **0.8392 +- 0.0107** **
+- Best decision threshold: **0.545** (chosen by maximizing F1-score)

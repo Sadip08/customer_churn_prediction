@@ -3,33 +3,47 @@ import pandas as pd
 import joblib
 import numpy as np
 
-# Load saved model and preprocessor
-
+# Load model and assets
 @st.cache_resource
-def load_assets():
-    preprocessor = joblib.load("./models/preprocessor.joblib")
-    model = joblib.load("./models/xgboost_churn_v1.joblib")
-    return preprocessor, model
+def pipe_and_threshold():
+    try:
+        full_pipe = joblib.load("./models/full_pipeline.joblib")
+        threshold = joblib.load("./models/best_threshold.joblib")
+        return full_pipe, float(threshold)
+    except FileNotFoundError as e:
+        st.error(f"Model files not found: {e}")
+        st.stop()
 
+full_pipe, best_threshold = pipe_and_threshold()
 
-preprocessor, model = load_assets()
+# Page config and layout
+
+st.set_page_config(
+    page_title="Telco Churn Predictor",
+    page_icon="📉",
+    layout="wide"
+)
 
 # App Title and Desciption
 
 st.title("Telco Customer Churn Predictor")
 st.markdown("""
-Predict the probability a customer will churn and get retention suggestions.
-Built with XGBoost (ROC-AUC ~0.85) on the classic Telco dataset.
+End-to-end ML project • XGBoost • ROC-AUC ~0.84 (5-fold CV)
 """
 )
 
-st.sidebar.header("About")
-st.sidebar.markdown("""
-- **Model**: XGBoost  
-- **Key drivers**: Contract type, tenure, tech support, monthly charges  
-- **GitHub**: []  
-- **Made for**: Portfolio Building
-""")
+with st.sidebar:
+    st.header("Project Info")
+    st.markdown("""
+    - **Model**: XGBoost (trained on Telco Customer Churn dataset)
+    - **Cross-validation**: 5-fold stratified → ROC-AUC 0.8392 +- 0.0107
+    - **Decision threshold**: {:.3f} (optimized via F1-score)
+    - **GitHub**: [https://github.com/Sadip08/customer_churn_prediction.git]
+    """.format(best_threshold))
+
+    st.markdown("---")
+    st.info("This is a demo – real-world usage would include more features & monitoring.")
+
 
 # Input Form - key features
 
@@ -77,25 +91,45 @@ input_df = pd.DataFrame([{
 
 # Predict Button
 
-if st.button("Predict Churn Probability", type="primary"):
-    input_transformed = preprocessor.transform(input_df)
-
-    prob = model.predict_proba(input_transformed)[0][1]
-    risk_level = "High" if prob > 0.5 else "Low" if prob < 0.2 else "Medium"
-    
-    st.subheader("Prediction Result")
-    st.metric(label = "Churn Probability", value=f"{prob:.1%}", delta = None)
-
-    if risk_level == "High":
-        st.error(f"{risk_level} Risk - Customer is likely to churn soon.")
-        st.markdown("Recommended Actions : Offer Discounts/ Free tech support trail")
-    
-    elif risk_level == "Medium":
-        st.warning(f"{risk_level} Risk - Monitor closely")
-        st.markdown("Recommended Actions : Send satisfaction survey or loyalty offer.")
-
-    else:
-        st.success(f"{risk_level} Risk - Customer is likely to stay.")
-        st.markdown("Recommended Actions : Keep up the good work!")
-
-    
+if st.button("Calculate Churn Risk", type="primary", use_container_width=True):
+    with st.spinner("Making prediction..."):
+        # Full pipeline handles preprocessing + prediction
+        prob = full_pipe.predict_proba(input_df)[0][1]
+        risk_category = "High" if prob >= best_threshold else "Medium" if prob >= 0.20 else "Low"
+        
+        # Visual result
+        st.subheader("Prediction Result")
+        
+        col_res1, col_res2 = st.columns([2, 3])
+        
+        with col_res1:
+            st.metric(
+                label="Churn Probability",
+                value=f"{prob:.1%}",
+                delta=None,
+                delta_color="inverse"
+            )
+        
+        with col_res2:
+            if risk_category == "High":
+                st.error(f"**HIGH RISK** (≥ {best_threshold:.0%} threshold)")
+                st.markdown("**Likely to churn soon**")
+            elif risk_category == "Medium":
+                st.warning(f"**MEDIUM RISK**")
+                st.markdown("**At-risk – monitor closely**")
+            else:
+                st.success(f"**LOW RISK**")
+                st.markdown("**Appears stable**")
+        
+        # Business recommendation
+        st.markdown("#### Recommended Action")
+        if prob >= best_threshold:
+            st.markdown("""
+            - Offer **discount / loyalty credit**
+            - Provide **free Tech Support** or **Online Security** trial
+            - Suggest upgrading to **One/Two-year contract**
+            """)
+        elif prob >= 0.20:
+            st.markdown("Send satisfaction survey or small upsell offer")
+        else:
+            st.markdown("No immediate action needed – continue standard engagement")    

@@ -93,16 +93,15 @@ def build_preprocessor(drop_columns=True):
     
     # Step 1: Force clean TotalCharges very early
     cleaners = Pipeline([
-        ('clean_total', TotalChargesCleaner()),                      # pd.to_numeric + coerce
-        # ('impute_total_early', SimpleImputer(strategy='median'))    # immediate safety net
+        ('clean_total', TotalChargesCleaner())
     ])
     
-    # Step 2: Feature engineering (should not introduce NaNs)
+    # Step 2: Feature engineering
     feature_engineer = FeatureEngineer()
     
     # Step 3: Full ColumnTransformer with imputation in EVERY branch
     numeric_transformer = Pipeline([
-        ('imputer', SimpleImputer(strategy='median')),   # catches anything missed
+        ('imputer', SimpleImputer(strategy='median')),
         ('scaler', StandardScaler())
     ])
     
@@ -122,41 +121,3 @@ def build_preprocessor(drop_columns=True):
     ])
     
     return preprocessor
-# def build_preprocessor(drop_columns=True):
-#     """
-#     Returns a full scikit-learn ColumnTransformer pipeline.
-#     Use drop_columns=False if you want to keep original service columns.
-#     """
-    
-#     # Step 1: clean TotalCharges
-#     cleaners = Pipeline([
-#         ('clean_total', TotalChargesCleaner()),
-#         # ('impute_total', SimpleImputer(strategy='median'))  # very few missings anyway
-#     ])
-    
-#     # Step 2: create new features
-#     feature_engineer = FeatureEngineer()
-    
-#     # Step 3: preprocessing per type
-#     numeric_transformer = Pipeline([
-#         ('imputer', SimpleImputer(strategy='median')),
-#         ('scaler', StandardScaler())
-#     ])
-    
-#     categorical_transformer = Pipeline([
-#         ('imputer', SimpleImputer(strategy='constant', fill_value='missing')),
-#         ('onehot', OneHotEncoder(drop='first', handle_unknown='ignore', sparse_output=False))
-#     ])
-    
-#     # Combine
-#     preprocessor = Pipeline([
-#         ('cleaner', cleaners),
-#         ('engineer', feature_engineer),
-#         ('columns', ColumnTransformer([
-#             ('num', numeric_transformer, NUMERIC_FEATURES),
-#             ('cat', categorical_transformer, CATEGORICAL_FEATURES),
-#             ('bin','passthrough', BINARY_FEATURES)
-#         ]))
-#     ])
-    
-#     return preprocessor
